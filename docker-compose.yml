@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # خدمة قاعدة البيانات (Postgres + pgvector)
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: vector_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpassword
+      POSTGRES_DB: search_index_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    restart: always
+
+  # خدمة الـ AI API
+  ai_service:
+    build: .
+    container_name: ai_search_api
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://admin:adminpassword@db:5432/search_index_db
+    restart: always
+
+volumes:
+  pg_data:
